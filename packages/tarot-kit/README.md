@@ -14,153 +14,136 @@ yarn add @cometpisces/tarot-kit
 
 ## Features
 
-- 📇 Complete Rider-Waite tarot deck data (78 cards)
-- 🎴 Major and Minor Arcana with detailed meanings
-- 🔀 Card drawing utilities (single or multiple draws)
-- 🌍 Localization support (English and Chinese)
-- 📊 Reading aspects (upright/reversed meanings, context-specific interpretations)
-- 📖 Rich card metadata including keywords, numerology, astrology, and symbolism
+- 📇 The complete Rider-Waite deck: 22 Major and 56 Minor Arcana
+- 🌍 Every text in English (`en`) and Traditional Chinese (`zh`)
+- 📖 For each card: description, core keyword, and upright and reversed meanings
+- 📊 Reading aspects (current situation, inner state, root cause, development, advice)
+- 💕 Contextual meanings (love, work, interpersonal, others)
+- 🔀 Shuffling and drawing helpers, with random upright or reversed orientation
 
 ## Usage
 
-### Import Card Data
+### Get cards
 
 ```typescript
-import { cards, getAllCards, getCardById } from "@cometpisces/tarot-kit";
+import { getAllCards, getCardById } from "@cometpisces/tarot-kit";
 
-// Get all 78 cards
-const allCards = getAllCards();
+const allCards = getAllCards(); // 78 cards
 
-// Get a specific card by ID
-const fool = getCardById("major-00-fool");
-console.log(fool.name); // "The Fool"
+const fool = getCardById("the-fool");
+console.log(fool?.name.en); // "The Fool"
+console.log(fool?.name.zh); // "愚者"
 ```
 
-### Draw Random Cards
+Card ids are readable slugs: `the-fool`, `wheel-of-fortune`, `ace-of-cups`,
+`knight-of-swords`, `king-of-pentacles` and so on.
+
+### Draw cards
 
 ```typescript
-import { drawRandomCard, drawCards } from "@cometpisces/tarot-kit";
+import { drawCards, drawRandomCard } from "@cometpisces/tarot-kit";
 
-// Draw a single card
-const singleCard = drawRandomCard();
-console.log(singleCard.card.name, singleCard.orientation); // e.g., "The Fool", "upright"
+const single = drawRandomCard();
+console.log(single.card.name.en, single.orientation); // e.g. "The Star" "reversed"
 
-// Draw multiple cards (e.g., 3-card spread)
-const threeCards = drawCards(3);
-threeCards.forEach((drawn) => {
-  console.log(`${drawn.card.name} (${drawn.orientation})`);
-});
+// Three cards without repeats, e.g. for a past/present/future spread
+const spread = drawCards(3);
 ```
 
-### Draw From a Specific Deck
+### Draw from part of the deck
 
 ```typescript
 import {
-  getAllCards,
-  getCardsByArcana,
-  shuffleCards,
-  drawRandomCardFrom,
   drawCardsFrom,
+  drawRandomCardFrom,
+  getAllCards,
+  getDeckByScope,
 } from "@cometpisces/tarot-kit";
 
-const allCards = getAllCards();
-const majorArcana = getCardsByArcana(allCards, "major");
-const shuffledMajor = shuffleCards(majorArcana);
+// "full", "major" or "minor"; pass true to shuffle
+const majorDeck = getDeckByScope(getAllCards(), "major", true);
 
-const oneCard = drawRandomCardFrom(shuffledMajor);
-console.log(oneCard.card.name, oneCard.orientation);
-
-const threeCards = drawCardsFrom(shuffledMajor, 3);
-threeCards.forEach((drawn) => {
-  console.log(`${drawn.card.name} (${drawn.orientation})`);
-});
+const one = drawRandomCardFrom(majorDeck);
+const three = drawCardsFrom(majorDeck, 3);
 ```
 
-### Get Card Meanings
+`getCardsByScope(cards, scope)` and `getCardsByArcana(cards, "major" | "minor")`
+filter without copying or shuffling. `shuffleCards(cards)` returns a shuffled
+copy, and `getRandomOrientation()` returns `"upright"` or `"reversed"`.
+
+### Read meanings
 
 ```typescript
-import { getCardMeaning } from "@cometpisces/tarot-kit";
-
-const fool = getCardById("major-00-fool");
-const upright = getCardMeaning(fool, "upright");
-const reversed = getCardMeaning(fool, "reversed");
-
-console.log(upright.general); // General upright meaning
-console.log(reversed.general); // General reversed meaning
-```
-
-### Filter by Arcana
-
-```typescript
-import { getCardsByArcana } from "@cometpisces/tarot-kit";
-
-// Get all Major Arcana cards
-const majorArcana = getCardsByArcana("major");
-
-// Get all Minor Arcana cards
-const minorArcana = getCardsByArcana("minor");
-```
-
-### Localization
-
-```typescript
-import { getLocalizedText } from "@cometpisces/tarot-kit";
-
-const fool = getCardById("major-00-fool");
-
-// Get name in different languages
-const nameInEnglish = getLocalizedText(fool.name, "en"); // "The Fool"
-const nameInChinese = getLocalizedText(fool.name, "zh"); // "愚者"
-```
-
-## TypeScript Support
-
-This package is written in TypeScript and includes full type definitions.
-
-```typescript
-import type {
-  TarotCard,
-  DrawnCard,
-  CardOrientation,
-  TarotCardMeaning,
+import {
+  drawRandomCard,
+  getCardMeaning,
+  getLocalizedText,
 } from "@cometpisces/tarot-kit";
 
-const card: TarotCard = getCardById("major-00-fool");
-const drawn: DrawnCard = drawRandomCard();
-const orientation: CardOrientation = "upright";
+const drawn = drawRandomCard();
+
+// Meaning for the drawn orientation, in English (default) or Chinese
+getCardMeaning(drawn); // string
+getCardMeaning(drawn, "zh");
+
+const { card, orientation } = drawn;
+getLocalizedText(card.coreKeyword, "zh");
+card.readingAspects.advice[orientation].en;
+card.contextualMeanings.love[orientation].zh;
 ```
 
-## Card Data Structure
+Reading-aspect and contextual-meaning texts are short phrases separated by
+`/`, so they can be split into tags.
 
-Each card includes:
+## Card data
 
-- **Basic Info**: ID, name (localized), arcana type, suit (for Minor Arcana)
-- **Meanings**: Upright and reversed interpretations
-- **Reading Aspects**: Context-specific meanings (love, career, spiritual, shadow)
-- **Metadata**: Keywords, numerology, astrology, elemental associations, and symbolism
+```typescript
+interface TarotCard {
+  id: string;
+  name: LocalizedText; // { en: string; zh: string }
+  arcana: "major" | "minor";
+  suit: "wands" | "cups" | "swords" | "pentacles" | null; // null for Major Arcana
+  number: number; // 0–21 for Major Arcana, 1–14 (Ace to King) for Minor Arcana
+  description: LocalizedText;
+  coreKeyword: LocalizedText;
+  meaning: { upright: LocalizedText; reversed: LocalizedText };
+  readingAspects: Record<
+    "currentSituation" | "innerState" | "rootCause" | "development" | "advice",
+    { upright: LocalizedText; reversed: LocalizedText }
+  >;
+  contextualMeanings: Record<
+    "love" | "work" | "interpersonal" | "others",
+    { upright: LocalizedText; reversed: LocalizedText }
+  >;
+}
+```
 
-## Card Images
+All types are exported: `TarotCard`, `DrawnCard`, `CardOrientation`,
+`DeckScope`, `ArcanaType`, `MinorArcanaSuit`, `TarotCardMeaning`,
+`TarotCardReadingAspects`, `TarotCardContextualMeanings`, `LocalizedText`
+and `SupportedLanguage`.
 
-This package contains **data only**. For Rider-Waite tarot card images, install the companion package:
+## Card images
+
+This package contains data only. For the Rider-Waite card images, install
+the companion package:
 
 ```bash
 npm install @cometpisces/tarot-kit-images
 ```
 
-### Using with Images
-
-```typescript
-import { getCardById, drawRandomCard } from '@cometpisces/tarot-kit';
-import { getImagePath } from '@cometpisces/tarot-kit-images';
+```tsx
+import { drawRandomCard } from "@cometpisces/tarot-kit";
+import { getImagePath } from "@cometpisces/tarot-kit-images";
 
 const drawn = drawRandomCard();
-const imagePath = getImagePath(drawn.card.id);
+const file = getImagePath(drawn.card.id); // e.g. "17-TheStar.png"
 
-// Use in your app
-<img src={`/images/${imagePath}`} alt={drawn.card.name.en} />
+<img src={`/images/${file}`} alt={drawn.card.name.en} />;
 ```
 
-See [@cometpisces/tarot-kit-images](https://www.npmjs.com/package/@cometpisces/tarot-kit-images) for complete documentation.
+See [@cometpisces/tarot-kit-images](https://www.npmjs.com/package/@cometpisces/tarot-kit-images)
+for how to serve the images.
 
 ## License
 

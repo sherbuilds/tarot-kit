@@ -1,8 +1,17 @@
 {
   "name": "@cometpisces/tarot-kit-images",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "78 Rider-Waite tarot card images with TypeScript helpers - companion to @cometpisces/tarot-kit for building tarot reading apps",
   "license": "SEE LICENSE IN LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sherbuilds/tarot-kit.git",
+    "directory": "packages/tarot-kit-images"
+  },
+  "homepage": "https://github.com/sherbuilds/tarot-kit/tree/main/packages/tarot-kit-images#readme",
+  "bugs": {
+    "url": "https://github.com/sherbuilds/tarot-kit/issues"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -18,9 +27,13 @@
     "dist",
     "images"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build && pnpm --if-present test"
   },
   "devDependencies": {
     "typescript": "^6.0.2"

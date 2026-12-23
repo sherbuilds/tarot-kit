@@ -437,4 +437,4 @@ npm install @cometpisces/tarot-kit @cometpisces/tarot-kit-images
 
 ## Contributing
 
-This package is part of the [arcana-nyx](https://github.com/cometpisces/arcana-nyx) project. Contributions, issues, and feature requests are welcome!
+This package is part of the [tarot-kit](https://github.com/sherbuilds/tarot-kit) project. Contributions, issues, and feature requests are welcome!
