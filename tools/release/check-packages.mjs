@@ -119,10 +119,19 @@ const failures = [];
 const releaseTargets = [];
 const passes = [];
 const check = (ok, message) => (ok ? passes : failures).push(message);
+// Inside `pnpm publish` (prepublishOnly), the package manager exports its
+// options as npm_config_* variables, such as npm_config_dry_run for
+// `--dry-run`. Child commands must not inherit them: the consumer install
+// would otherwise run with those options (and install nothing). Settings in
+// .npmrc files still apply.
+const childEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => !/^npm_config_/i.test(key)),
+);
 const run = (cmd, argv, opts = {}) =>
   execFileSync(cmd, argv, {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
+    env: childEnv,
     ...opts,
   });
 
