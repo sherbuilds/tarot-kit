@@ -35,15 +35,30 @@ const argv = process.argv.slice(2);
 const packageArg = argv.includes("--package")
   ? argv[argv.indexOf("--package") + 1]
   : undefined;
-const releaseTarget = packageArg ?? process.env.npm_package_name;
 const KEEP = args.has("--keep");
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+// `pnpm release:check` at the root sets npm_package_name to the monorepo's own
+// name, which is not a package: ignore it there so every unpublished package
+// becomes a target.
+const rootName = JSON.parse(
+  readFileSync(join(root, "package.json"), "utf8"),
+).name;
+const envTarget = process.env.npm_package_name;
+const releaseTarget =
+  packageArg ?? (envTarget && envTarget !== rootName ? envTarget : undefined);
 const tsc = createRequire(
   join(root, "packages/tarot-kit/package.json"),
 ).resolve("typescript/bin/tsc");
 
 const CARD_COUNT = 78;
+
+const localDate = (date) =>
+  [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
 
 // Named exports consumers rely on. Removing one is a breaking change: update
 // this list only together with a changelog entry and the right version bump.
@@ -111,10 +126,19 @@ const failures = [];
 const releaseTargets = [];
 const passes = [];
 const check = (ok, message) => (ok ? passes : failures).push(message);
+// Inside `pnpm publish` (prepublishOnly), the package manager exports its
+// options as npm_config_* variables, such as npm_config_dry_run for
+// `--dry-run`. Child commands must not inherit them: the consumer install
+// would otherwise run with those options (and install nothing). Settings in
+// .npmrc files still apply.
+const childEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => !/^npm_config_/i.test(key)),
+);
 const run = (cmd, argv, opts = {}) =>
   execFileSync(cmd, argv, {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
+    env: childEnv,
     ...opts,
   });
 
@@ -240,6 +264,18 @@ try {
         check(
           headings[0] === pkg.version,
           `${label}: CHANGELOG's first entry is ${pkg.version} (found ${headings[0] ?? "none"})`,
+        );
+        // The entry is dated with the publication day (local date of the
+        // machine publishing). Publishing on another day than the one in the
+        // changelog fails here: update the date on a branch first.
+        const today = localDate(new Date());
+        const version = pkg.version.replace(/[.+]/g, "\\$&");
+        const dated = changelog.match(
+          new RegExp(`^## ${version} - (\\d{4}-\\d{2}-\\d{2})\\s*$`, "m"),
+        )?.[1];
+        check(
+          dated === today,
+          `${label}: CHANGELOG entry is dated today, ${today} (found ${dated ?? "no date"})`,
         );
         check(
           !published.includes(pkg.version),
