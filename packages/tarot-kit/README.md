@@ -50,6 +50,17 @@ console.log(single.card.name.en, single.orientation); // e.g. "The Star" "revers
 const spread = drawCards(3);
 ```
 
+`drawCards(count)` and `drawCardsFrom(cards, count)` take a non-negative
+integer:
+
+- A count of `0` returns `[]`.
+- A negative, fractional, `NaN` or infinite count throws a `RangeError`
+  (from 0.3.1; 0.3.0 and earlier returned unpredictable results, such as 77
+  cards for `-1`).
+- A count larger than the deck is clamped to the deck size. This is
+  deprecated: from 0.4.0 it will throw a `RangeError`, so compare the count
+  with the deck length before drawing.
+
 ### Draw from part of the deck
 
 ```typescript
@@ -94,6 +105,25 @@ card.contextualMeanings.love[orientation].zh;
 
 Reading-aspect and contextual-meaning texts are short phrases separated by
 `/`, so they can be split into tags.
+
+## Module format
+
+This package is ESM-only: there is no CommonJS build. Its `exports` map has
+`types`, `import` and `default` conditions, and exposes
+`@cometpisces/tarot-kit/package.json`.
+
+| Environment                                        | Result                                                                            |
+| -------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `import` on Node.js 20.11, 22.24, 24.13            | Works                                                                             |
+| `require()` on Node.js 22.24 and 24.13             | Works, through Node's built-in `require()` of ES modules                          |
+| `require()` on Node.js 20.11                       | Fails with `ERR_REQUIRE_ESM`: use `import` or `await import()`                    |
+| `require.resolve()` on Node.js 20.11, 22.24, 24.13 | Works                                                                             |
+| TypeScript 6.0, `moduleResolution: "bundler"`      | Types resolve                                                                     |
+| TypeScript 6.0, `"nodenext"`                       | Types resolve for ES modules and for `.cts` files that use `import x = require()` |
+| TypeScript 6.0, `"node16"`                         | Types resolve for ES modules only                                                 |
+
+These are the environments that were tested. Other runtimes and versions
+may work but are not claimed.
 
 ## Card data
 
