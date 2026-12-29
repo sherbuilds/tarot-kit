@@ -35,10 +35,18 @@ const argv = process.argv.slice(2);
 const packageArg = argv.includes("--package")
   ? argv[argv.indexOf("--package") + 1]
   : undefined;
-const releaseTarget = packageArg ?? process.env.npm_package_name;
 const KEEP = args.has("--keep");
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+// `pnpm release:check` at the root sets npm_package_name to the monorepo's own
+// name, which is not a package: ignore it there so every unpublished package
+// becomes a target.
+const rootName = JSON.parse(
+  readFileSync(join(root, "package.json"), "utf8"),
+).name;
+const envTarget = process.env.npm_package_name;
+const releaseTarget =
+  packageArg ?? (envTarget && envTarget !== rootName ? envTarget : undefined);
 const tsc = createRequire(
   join(root, "packages/tarot-kit/package.json"),
 ).resolve("typescript/bin/tsc");
