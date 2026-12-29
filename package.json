@@ -9,7 +9,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "export:json": "pnpm --filter @cometpisces/tarot-kit export:json",
-    "check": "pnpm format:check && pnpm build && pnpm typecheck && pnpm test"
+    "check": "pnpm format:check && pnpm build && pnpm typecheck && pnpm test",
+    "check:packages": "node tools/release/check-packages.mjs",
+    "release:check": "node tools/release/check-packages.mjs --release"
   },
   "devDependencies": {
     "prettier": "^3.8.4",
