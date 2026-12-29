@@ -35,7 +35,7 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "prepublishOnly": "pnpm build && pnpm --if-present test"
+    "prepublishOnly": "pnpm build && pnpm typecheck && pnpm test && node ../../tools/release/check-packages.mjs --release"
   },
   "devDependencies": {
     "typescript": "^6.0.2"
