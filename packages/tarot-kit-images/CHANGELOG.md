@@ -3,9 +3,7 @@
 All notable changes to `@cometpisces/tarot-kit-images`. The format is
 described in the repository README ("Releasing").
 
-## Unreleased
-
-Planned as 0.2.2.
+## 0.2.2 - 2026-12-29
 
 ### Fixed
 
