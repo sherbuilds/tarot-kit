@@ -184,6 +184,10 @@ if (hasImage("the-fool")) {
 
 - `true` if an image exists, `false` otherwise
 
+Only the package's own card ids count. Inherited object property names such as
+`"toString"` or `"constructor"` return `false` here and `undefined` from
+`getImagePath` (0.2.1 and earlier treated them as card ids).
+
 ---
 
 ### `imageMap: Record<string, string>`
@@ -248,6 +252,28 @@ const imagePath: string | undefined = getImagePath(card.id);
 const drawn: DrawnCard = drawRandomCard();
 const drawnPath: string | undefined = getImagePath(drawn.card.id);
 ```
+
+## Module format
+
+This package is ESM-only: there is no CommonJS build. Its `exports` map has
+`types`, `import` and `default` conditions, and exposes
+`@cometpisces/tarot-kit-images/package.json`.
+
+| Environment                                        | Result                                                                            |
+| -------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `import` on Node.js 20.11, 22.24, 24.13            | Works                                                                             |
+| `require()` on Node.js 22.24 and 24.13             | Works, through Node's built-in `require()` of ES modules                          |
+| `require()` on Node.js 20.11                       | Fails with `ERR_REQUIRE_ESM`: use `import` or `await import()`                    |
+| `require.resolve()` on Node.js 20.11, 22.24, 24.13 | Works                                                                             |
+| TypeScript 6.0, `moduleResolution: "bundler"`      | Types resolve                                                                     |
+| TypeScript 6.0, `"nodenext"`                       | Types resolve for ES modules and for `.cts` files that use `import x = require()` |
+| TypeScript 6.0, `"node16"`                         | Types resolve for ES modules only                                                 |
+
+These are the environments that were tested. Other runtimes and versions
+may work but are not claimed.
+Image files are not modules: resolve them as paths, for example with
+`require.resolve("@cometpisces/tarot-kit-images/images/00-TheFool.png")`
+or by copying the `images` folder (see below).
 
 ## Project Setup
 
