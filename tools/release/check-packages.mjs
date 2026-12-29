@@ -53,6 +53,13 @@ const tsc = createRequire(
 
 const CARD_COUNT = 78;
 
+const localDate = (date) =>
+  [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+
 // Named exports consumers rely on. Removing one is a breaking change: update
 // this list only together with a changelog entry and the right version bump.
 const EXPECTED_EXPORTS = {
@@ -257,6 +264,18 @@ try {
         check(
           headings[0] === pkg.version,
           `${label}: CHANGELOG's first entry is ${pkg.version} (found ${headings[0] ?? "none"})`,
+        );
+        // The entry is dated with the publication day (local date of the
+        // machine publishing). Publishing on another day than the one in the
+        // changelog fails here: update the date on a branch first.
+        const today = localDate(new Date());
+        const version = pkg.version.replace(/[.+]/g, "\\$&");
+        const dated = changelog.match(
+          new RegExp(`^## ${version} - (\\d{4}-\\d{2}-\\d{2})\\s*$`, "m"),
+        )?.[1];
+        check(
+          dated === today,
+          `${label}: CHANGELOG entry is dated today, ${today} (found ${dated ?? "no date"})`,
         );
         check(
           !published.includes(pkg.version),
