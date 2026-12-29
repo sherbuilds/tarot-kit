@@ -73,6 +73,42 @@ describe("drawing", () => {
     expect(drawCards(3)).toHaveLength(3);
   });
 
+  it("returns an empty array for a count of 0", () => {
+    expect(drawCardsFrom(cards, 0)).toEqual([]);
+    expect(drawCards(0)).toEqual([]);
+  });
+
+  it("draws exactly the requested count when it fits", () => {
+    for (const count of [1, 5, 78]) {
+      const drawn = drawCards(count);
+      expect(drawn).toHaveLength(count);
+      expect(new Set(drawn.map((d) => d.card.id)).size).toBe(count);
+    }
+  });
+
+  it("clamps an over-length count to the deck size (until 0.4.0)", () => {
+    expect(drawCards(79)).toHaveLength(78);
+    expect(
+      drawCardsFrom(cards.slice(0, 2), Number.MAX_SAFE_INTEGER),
+    ).toHaveLength(2);
+  });
+
+  it.each([
+    -1,
+    -0.5,
+    1.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+  ])("throws a RangeError for a count of %s", (count) => {
+    expect(() => drawCardsFrom(cards, count)).toThrow(RangeError);
+    expect(() => drawCards(count)).toThrow(RangeError);
+  });
+
+  it("throws a RangeError for a non-number count from JavaScript", () => {
+    expect(() => drawCards("3" as unknown as number)).toThrow(RangeError);
+  });
+
   it("throws when drawing from an empty list", () => {
     expect(() => drawRandomCardFrom([])).toThrow();
   });

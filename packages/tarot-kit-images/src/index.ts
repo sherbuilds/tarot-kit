@@ -98,7 +98,7 @@ export const imageMap: Record<string, string> = {
  * @returns The image filename, or undefined if not found
  */
 export function getImagePath(cardId: string): string | undefined {
-  return imageMap[cardId];
+  return hasImage(cardId) ? imageMap[cardId] : undefined;
 }
 
 /**
@@ -115,5 +115,6 @@ export function getAllImagePaths(): string[] {
  * @returns True if an image exists for this card
  */
 export function hasImage(cardId: string): boolean {
-  return cardId in imageMap;
+  // Own keys only, so inherited names such as "toString" are not card ids.
+  return Object.prototype.hasOwnProperty.call(imageMap, cardId);
 }
