@@ -1,8 +1,12 @@
 # @cometpisces/tarot-kit-images
 
-78 Rider-Waite tarot card images with TypeScript helpers for building tarot reading applications.
+The 78 Rider-Waite tarot card images as PNG files, with a map from card id to
+file name and small lookup helpers.
 
-> 💡 **Companion package to [@cometpisces/tarot-kit](https://www.npmjs.com/package/@cometpisces/tarot-kit)** - install both for a complete tarot solution with card data, meanings, and images.
+It is the companion to
+[`@cometpisces/tarot-kit`](https://www.npmjs.com/package/@cometpisces/tarot-kit),
+which holds the card data and uses the same card ids. Neither package depends
+on the other: install this one when you need the images.
 
 ## Installation
 
@@ -14,412 +18,138 @@ pnpm add @cometpisces/tarot-kit-images
 yarn add @cometpisces/tarot-kit-images
 ```
 
-## What's Included
+The package has no runtime dependencies. It is an ES module with TypeScript
+declarations included; see [Module format](#module-format).
 
-- � **78 high-quality Rider-Waite card images** (PNG format)
-  - 22 Major Arcana (The Fool through The World)
-  - 56 Minor Arcana (Cups, Pentacles, Swords, Wands - Ace through King)
-- 🗺️ **TypeScript image mapping utilities** for easy card ID → filename resolution
-- 📦 **Framework agnostic** - works with React, Vue, Next.js, Vite, and more
-- 🔍 **Helper functions** to check image availability and get all image paths
+## What is included
 
-## Quick Start
+- `images/`: 78 PNG files, one per card, all 300 × 527 pixels (about 160 to
+  365 KB each, 21 MB in total). Card backs are not included.
+- `imageMap`: card id → file name, for exactly those 78 files.
+- `getImagePath`, `hasImage` and `getAllImagePaths`.
 
-### Basic Usage
+File names:
 
-```typescript
-import { getImagePath } from "@cometpisces/tarot-kit-images";
+| Cards        | Files                                                                           |
+| ------------ | ------------------------------------------------------------------------------- |
+| Major Arcana | `00-TheFool.png` … `21-TheWorld.png`                                            |
+| Minor Arcana | `Cups01.png` … `Cups14.png`, and the same for `Pentacles`, `Swords` and `Wands` |
 
-// Get image filename for a card
-const foolImage = getImagePath("the-fool");
-console.log(foolImage); // "00-TheFool.png"
+In the Minor Arcana, `01` is the Ace, `02`–`10` the numbered cards, and
+`11`–`14` the Page, Knight, Queen and King.
+
+## Usage
+
+```ts
+import { getImagePath, hasImage } from "@cometpisces/tarot-kit-images";
+
+getImagePath("the-fool"); // "00-TheFool.png"
+getImagePath("knight-of-swords"); // "Swords12.png"
+getImagePath("not-a-card"); // undefined
+hasImage("the-star"); // true
 ```
 
-### Direct Image Import
+With `@cometpisces/tarot-kit`:
 
-```typescript
-// Import specific images directly
-import foolImage from "@cometpisces/tarot-kit-images/images/00-TheFool.png";
-```
-
-### Complete Example with @cometpisces/tarot-kit
-
-```typescript
-import { getCardById, drawRandomCard } from "@cometpisces/tarot-kit";
-import { getImagePath } from "@cometpisces/tarot-kit-images";
-
-// Get a specific card with its image
-const fool = getCardById("the-fool");
-const imagePath = getImagePath(fool.id);
-console.log(`${fool.name.en}: ${imagePath}`);
-// Output: "The Fool: 00-TheFool.png"
-
-// Draw a random card
-const drawn = drawRandomCard();
-const drawnImagePath = getImagePath(drawn.card.id);
-console.log(`Drew ${drawn.card.name.en} (${drawn.orientation})`);
-```
-
-## Framework Integration
-
-### React / Next.js
-
-```tsx
-import { useState } from "react";
+```ts
 import { drawRandomCard } from "@cometpisces/tarot-kit";
 import { getImagePath } from "@cometpisces/tarot-kit-images";
 
-function TarotCard() {
-  const [drawn] = useState(() => drawRandomCard());
-  const imagePath = getImagePath(drawn.card.id);
-
-  return (
-    <div className="card">
-      <img
-        src={`/tarot/${imagePath}`}
-        alt={drawn.card.name.en}
-        className={drawn.orientation === "reversed" ? "rotate-180" : ""}
-      />
-      <h2>{drawn.card.name.en}</h2>
-      <p>{drawn.orientation}</p>
-    </div>
-  );
-}
+const drawn = drawRandomCard();
+const file = getImagePath(drawn.card.id); // defined for every card id
 ```
 
-### Three-Card Spread Example
+## API
 
-```tsx
-import { drawCards } from "@cometpisces/tarot-kit";
-import { getImagePath } from "@cometpisces/tarot-kit-images";
+| Export                 | Returns                  | Notes                                                                           |
+| ---------------------- | ------------------------ | ------------------------------------------------------------------------------- |
+| `getImagePath(cardId)` | `string \| undefined`    | The file name for a card id; `undefined` for any other string.                  |
+| `hasImage(cardId)`     | `boolean`                | `true` only for a card id in `imageMap`.                                        |
+| `getAllImagePaths()`   | `string[]`               | All 78 file names, in `imageMap` order (a new array).                           |
+| `imageMap`             | `Record<string, string>` | Card id → file name. It is the package's own object: read it, do not change it. |
 
-function ThreeCardSpread() {
-  const spread = drawCards(3);
-  const positions = ["Past", "Present", "Future"];
+`cardId` is a `@cometpisces/tarot-kit` card id such as `"the-fool"` or
+`"five-of-cups"`. Lookups are exact (case-sensitive) and never throw.
 
-  return (
-    <div className="spread">
-      {spread.map((drawn, index) => (
-        <div key={drawn.card.id} className="position">
-          <h3>{positions[index]}</h3>
-          <img
-            src={`/tarot/${getImagePath(drawn.card.id)}`}
-            alt={drawn.card.name.en}
-            className={drawn.orientation === "reversed" ? "rotate-180" : ""}
-          />
-          <p>
-            {drawn.card.name.en} ({drawn.orientation})
-          </p>
-        </div>
-      ))}
-    </div>
-  );
-}
+Only the package's own card ids are recognised (from 0.2.2). Names that every
+JavaScript object inherits, such as `"toString"` or `"constructor"`, are not
+card ids: `hasImage` returns `false` for them and `getImagePath` returns
+`undefined`. In 0.2.1 and earlier they were treated as card ids.
+
+```ts
+hasImage("toString"); // false
+getImagePath("constructor"); // undefined
 ```
 
-## API Reference
+## Serving the images
 
-### `getImagePath(cardId: string): string | undefined`
+The package returns file names; making the files available to your
+application is up to you. The images are in the package's `images` folder,
+and are also exported as `@cometpisces/tarot-kit-images/images/<file>`.
 
-Get the image filename for a card by its ID.
+Common approaches (examples, not requirements):
 
-```typescript
-import { getImagePath } from "@cometpisces/tarot-kit-images";
+- **Copy them into your static files** as part of your build, and build URLs
+  from the file name:
 
-const imagePath = getImagePath("the-fool"); // "00-TheFool.png"
-const missing = getImagePath("invalid-id"); // undefined
-```
+  ```bash
+  cp -r node_modules/@cometpisces/tarot-kit-images/images public/tarot
+  ```
 
-**Parameters:**
+  ```ts
+  const src = `/tarot/${getImagePath(card.id)}`;
+  ```
 
-- `cardId` - The card ID from @cometpisces/tarot-kit (e.g., 'the-fool', 'five-of-cups', 'king-of-swords')
+- **Resolve a file path in Node.js**, for example to copy or process images:
 
-**Returns:**
+  ```js
+  import { createRequire } from "node:module";
+  const require = createRequire(import.meta.url);
+  require.resolve("@cometpisces/tarot-kit-images/images/00-TheFool.png");
+  ```
 
-- The image filename (e.g., '00-TheFool.png') or `undefined` if not found
+- **Import an image through your bundler**, if it supports importing image
+  files (many do, with their own configuration). This is a feature of the
+  bundler, not of this package:
 
----
+  ```ts
+  import foolImage from "@cometpisces/tarot-kit-images/images/00-TheFool.png";
+  ```
 
-### `getAllImagePaths(): string[]`
-
-Get an array of all available image filenames.
-
-```typescript
-import { getAllImagePaths } from "@cometpisces/tarot-kit-images";
-
-const allImages = getAllImagePaths();
-console.log(allImages.length); // 78
-
-// Example: preload all images
-allImages.forEach((filename) => {
-  const img = new Image();
-  img.src = `/tarot/${filename}`;
-});
-```
-
-**Returns:**
-
-- Array of all 78 image filenames
-
----
-
-### `hasImage(cardId: string): boolean`
-
-Check if an image exists for a given card ID.
-
-```typescript
-import { hasImage } from "@cometpisces/tarot-kit-images";
-
-if (hasImage("the-fool")) {
-  // Safe to use getImagePath
-  const path = getImagePath("the-fool");
-}
-```
-
-**Parameters:**
-
-- `cardId` - The card ID to check
-
-**Returns:**
-
-- `true` if an image exists, `false` otherwise
-
-Only the package's own card ids count. Inherited object property names such as
-`"toString"` or `"constructor"` return `false` here and `undefined` from
-`getImagePath` (0.2.1 and earlier treated them as card ids).
-
----
-
-### `imageMap: Record<string, string>`
-
-The complete mapping object of card IDs to filenames.
-
-```typescript
-import { imageMap } from "@cometpisces/tarot-kit-images";
-
-console.log(imageMap["the-fool"]); // "00-TheFool.png"
-
-// Iterate over all mappings
-Object.entries(imageMap).forEach(([cardId, filename]) => {
-  console.log(`${cardId} -> ${filename}`);
-});
-```
-
----
-
-## Image Naming Convention
-
-All images follow a consistent naming pattern:
-
-- **Major Arcana**: `00-TheFool.png` through `21-TheWorld.png`
-- **Cups**: `Cups01.png` through `Cups14.png` (01 = Ace, 11 = Page, 12 = Knight, 13 = Queen, 14 = King)
-- **Pentacles**: `Pentacles01.png` through `Pentacles14.png`
-- **Swords**: `Swords01.png` through `Swords14.png`
-- **Wands**: `Wands01.png` through `Wands14.png`
-
-> **Note**: Card back images are not included. Design your own or use a placeholder for face-down cards.
-
----
-
-## TypeScript Support
-
-Full TypeScript definitions included with type-safe exports.
-
-```typescript
-import type {} from "@cometpisces/tarot-kit-images";
-import {
-  getImagePath,
-  getAllImagePaths,
-  hasImage,
-} from "@cometpisces/tarot-kit-images";
-
-// Type-safe usage
-const path: string | undefined = getImagePath("the-fool");
-const allPaths: string[] = getAllImagePaths();
-const exists: boolean = hasImage("five-of-cups");
-```
-
-**Combined with @cometpisces/tarot-kit:**
-
-```typescript
-import type { TarotCard, DrawnCard } from "@cometpisces/tarot-kit";
-import { getCardById, drawRandomCard } from "@cometpisces/tarot-kit";
-import { getImagePath } from "@cometpisces/tarot-kit-images";
-
-const card: TarotCard = getCardById("the-fool");
-const imagePath: string | undefined = getImagePath(card.id);
-
-const drawn: DrawnCard = drawRandomCard();
-const drawnPath: string | undefined = getImagePath(drawn.card.id);
-```
+When you display the images, give each one an `alt` text, for example the
+card name from `@cometpisces/tarot-kit`. For a reversed card, rotate the
+image (for example with CSS `transform: rotate(180deg)`).
 
 ## Module format
 
-This package is ESM-only: there is no CommonJS build. Its `exports` map has
-`types`, `import` and `default` conditions, and exposes
-`@cometpisces/tarot-kit-images/package.json`.
+This package is ESM-only: it ships ES modules, with no separate CommonJS
+build. Its `exports` map has `types`, `import` and `default` conditions,
+exposes `@cometpisces/tarot-kit-images/package.json`, and exposes the image
+files as `@cometpisces/tarot-kit-images/images/*`.
+
+Loading it from CommonJS relies on Node.js's own support for `require()` of
+ES modules, which Node.js 20 does not have:
 
 | Environment                                        | Result                                                                            |
 | -------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `import` on Node.js 20.11, 22.24, 24.13            | Works                                                                             |
 | `require()` on Node.js 22.24 and 24.13             | Works, through Node's built-in `require()` of ES modules                          |
 | `require()` on Node.js 20.11                       | Fails with `ERR_REQUIRE_ESM`: use `import` or `await import()`                    |
-| `require.resolve()` on Node.js 20.11, 22.24, 24.13 | Works                                                                             |
+| `require.resolve()` on Node.js 20.11, 22.24, 24.13 | Works, for the package and for its image files                                    |
 | TypeScript 6.0, `moduleResolution: "bundler"`      | Types resolve                                                                     |
 | TypeScript 6.0, `"nodenext"`                       | Types resolve for ES modules and for `.cts` files that use `import x = require()` |
 | TypeScript 6.0, `"node16"`                         | Types resolve for ES modules only                                                 |
 
-These are the environments that were tested. Other runtimes and versions
-may work but are not claimed.
-Image files are not modules: resolve them as paths, for example with
-`require.resolve("@cometpisces/tarot-kit-images/images/00-TheFool.png")`
-or by copying the `images` folder (see below).
+These are the environments that were tested. Other runtimes, bundlers and
+versions may work but are not claimed. Image files are not modules: resolve
+them as paths, or let a bundler handle them.
 
-## Project Setup
+## Versions and changes
 
-### Next.js (App Router or Pages Router)
-
-**Option 1: Copy to public folder (recommended)**
-
-```bash
-# Copy images to public/tarot/
-cp -r node_modules/@cometpisces/tarot-kit-images/images public/tarot
-```
-
-Then use in components:
-
-```tsx
-<img src={`/tarot/${imagePath}`} alt={card.name.en} />
-```
-
-**Option 2: Use Next.js Image component**
-
-```tsx
-import Image from "next/image";
-import { getImagePath } from "@cometpisces/tarot-kit-images";
-
-const imagePath = getImagePath("the-fool");
-
-<Image src={`/tarot/${imagePath}`} alt="The Fool" width={300} height={500} />;
-```
-
-### Vite / Create React App
-
-**Copy images to public folder:**
-
-```bash
-cp -r node_modules/@cometpisces/tarot-kit-images/images public/tarot
-```
-
-**Use in components:**
-
-```tsx
-<img src={`/tarot/${getImagePath(card.id)}`} alt={card.name.en} />
-```
-
-### Vue.js
-
-```vue
-<script setup>
-import { getCardById } from "@cometpisces/tarot-kit";
-import { getImagePath } from "@cometpisces/tarot-kit-images";
-
-const card = getCardById("the-fool");
-const imagePath = getImagePath(card.id);
-</script>
-
-<template>
-  <div class="card">
-    <img :src="`/tarot/${imagePath}`" :alt="card.name.en" />
-    <h2>{{ card.name.en }}</h2>
-  </div>
-</template>
-```
-
----
-
-## Direct Image Imports
-
-You can also import images directly (useful for bundlers like Webpack/Vite):
-
-```typescript
-// Import a specific image
-import foolImage from '@cometpisces/tarot-kit-images/images/00-TheFool.png';
-
-// Use in a component
-<img src={foolImage} alt="The Fool" />
-```
-
----
-
-## Tips & Best Practices
-
-### Preloading Images
-
-For better UX, preload images before showing them:
-
-```typescript
-import { getAllImagePaths } from "@cometpisces/tarot-kit-images";
-
-function preloadImages(imagePaths: string[]) {
-  imagePaths.forEach((path) => {
-    const img = new Image();
-    img.src = `/tarot/${path}`;
-  });
-}
-
-// Preload all cards
-preloadImages(getAllImagePaths());
-```
-
-### Handling Missing Images
-
-Always check if an image exists before using it:
-
-```typescript
-import { hasImage, getImagePath } from "@cometpisces/tarot-kit-images";
-
-function getCardImageSrc(cardId: string): string {
-  if (hasImage(cardId)) {
-    return `/tarot/${getImagePath(cardId)}`;
-  }
-  return "/tarot/placeholder.png"; // Fallback image
-}
-```
-
-### Responsive Images
-
-Use CSS or Next.js Image for responsive card images:
-
-```css
-.tarot-card {
-  width: 100%;
-  max-width: 300px;
-  height: auto;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.tarot-card.reversed {
-  transform: rotate(180deg);
-}
-```
-
----
-
-## Package Size
-
-- **Total package size**: ~15-20 MB (includes all 78 card images)
-- **Individual image size**: ~200-300 KB per card
-- **Installed size**: ~20-25 MB
-
-Consider your deployment strategy:
-
-- ✅ **Copy to public folder**: Recommended for most projects
-- ✅ **CDN hosting**: For better performance and caching
-- ⚠️ **Bundle with app**: May increase initial bundle size
-
----
+Semantic versioning, independent of `@cometpisces/tarot-kit`. While the
+package is 0.x, a minor release (0.**x**.0) may contain breaking changes,
+listed with migration notes. See the
+[changelog](https://github.com/sherbuilds/tarot-kit/blob/main/packages/tarot-kit-images/CHANGELOG.md).
 
 ## License
 
@@ -442,25 +172,3 @@ The TypeScript code and image mappings are licensed under the **MIT License**.
 3. Consider using your own artwork for commercial projects
 
 This package distributor makes no warranties regarding the copyright status of the images and assumes no liability for their use.
-
----
-
-## Companion Package
-
-Use with [@cometpisces/tarot-kit](https://www.npmjs.com/package/@cometpisces/tarot-kit) for complete tarot card data and utilities:
-
-- 📖 Card meanings (upright & reversed)
-- 🔮 Reading aspects (love, career, spiritual, shadow)
-- 🎲 Helper functions for card drawing
-- 🌍 Localization support (English & Chinese)
-- 📘 Full TypeScript definitions
-
-```bash
-npm install @cometpisces/tarot-kit @cometpisces/tarot-kit-images
-```
-
----
-
-## Contributing
-
-This package is part of the [tarot-kit](https://github.com/sherbuilds/tarot-kit) project. Contributions, issues, and feature requests are welcome!
