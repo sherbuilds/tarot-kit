@@ -1,8 +1,10 @@
 # Working on tarot-kit
 
-The development plan, batches and progress log live in the Arcana Nyx
-repository: `docs/MASTER_ROADMAP.md` in sherbuilds/arcana-nyx. Audit context
-is in `docs/audit/`.
+The single maintained roadmap and progress log is `docs/MASTER_ROADMAP.md`
+in the Arcana Nyx repository (sherbuilds/arcana-nyx). Record batch results,
+commits, PRs, releases and deployments there; do not keep a second tracker
+here. `docs/audit/` holds point-in-time audit records: leave their findings
+unchanged.
 
 ## Commands
 

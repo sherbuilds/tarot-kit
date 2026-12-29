@@ -1,10 +1,17 @@
 # tarot-kit × Arcana Nyx Integration Review
 
+> **Status (2026-12-29):** point-in-time audit record. Its findings stand as
+> written. The single maintained roadmap and progress log is
+> `docs/MASTER_ROADMAP.md` in the Arcana Nyx repository (sherbuilds/arcana-nyx),
+> which carries every `TK-`, `WI-` and `DEC-` id forward. The package audit
+> report (`AUDIT_REPORT.md`, the source of the `TK-0xx` findings) is kept
+> outside this repository; references to it below are by name only.
+
 Audit date: 2026-12-28. Package state: tarot-kit `ed54fcc`. App state:
 arcana-nyx `8d0076c` (`apps/web`).
 
 This document covers how Arcana Nyx consumes the two packages. Package
-internals and the `TK-0xx` findings are in [AUDIT_REPORT.md](AUDIT_REPORT.md).
+internals and the `TK-0xx` findings are in the package audit report (`AUDIT_REPORT.md`, not published).
 The work items (`WI-xx`) and decisions (`DEC-xx`) are in
 [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md). Integration findings are
 `TK-1xx`. `AN:XXX-nn` refers to the existing Arcana Nyx audit
